@@ -24,41 +24,66 @@ export default function TeachingPage() {
       />
       <PageIntro
         title="I also teach"
-        lede="I teach the AWS Machine Learning Engineer certification at TekBay Academy, and I lead the DevCorps AI Learners Community."
+        lede="I teach the AWS Machine Learning Engineer certification at TekBay Academy, in person and through a recorded course."
         cta={{ href: "/contact", label: "Book a workshop" }}
       />
 
       <section className="section wrap">
         <div className="stats">
-          {teaching.stats.map((s, i) => (
-            <div key={s.label} className="stat" data-reveal style={{ ["--d" as string]: i }}>
-              <strong>{s.value}</strong>
-              <span>{s.label}</span>
-            </div>
-          ))}
+          {teaching.stats.map((s, i) =>
+            s.url ? (
+              <a key={s.label} href={s.url} target="_blank" rel="noopener noreferrer" className="stat stat-link" data-reveal style={{ ["--d" as string]: i }} data-ev="cta_click" data-ev-where="teaching_stat">
+                <strong>
+                  {s.value}
+                  <span className="stat-ext" aria-hidden>
+                    ↗
+                  </span>
+                </strong>
+                <span>{s.label}</span>
+              </a>
+            ) : (
+              <div key={s.label} className="stat" data-reveal style={{ ["--d" as string]: i }}>
+                <strong>{s.value}</strong>
+                <span>{s.label}</span>
+              </div>
+            ),
+          )}
         </div>
+        <a className="teach-feature" href="https://tekbay.academy/" target="_blank" rel="noopener noreferrer" data-reveal data-ev="cta_click" data-ev-where="teaching_tekbay">
+          <picture>
+            <source type="image/avif" srcSet="/teaching/tekbay-mla.avif" />
+            <img src="/teaching/tekbay-mla.png" alt="TekBay Academy's AWS Certified Machine Learning Engineer – Associate course page, with Rahul Dev Banjara as the trainer" width={1600} height={894} loading="lazy" decoding="async" />
+          </picture>
+        </a>
       </section>
 
-      <Section label="Courses I teach">
+      <Section label="Courses I teach" wide>
         <ul className="rows-list">
           {teaching.courses.map((c) => (
             <li key={c.id} data-reveal>
-              <div className="row-item">
-                <span className="row-title">{c.title}</span>
-                <span className="row-sub">{c.audience}</span>
-                <span className="row-meta">{c.learners ? `${c.learners} learners` : c.format.split(" · ")[0]}</span>
-                <div className="row-detail">
-                  <p className="row-sub">{c.description}</p>
-                  <div className="chip-row">
-                    <span className="chip">{c.format}</span>
+              {/* Left: what the course is (where/how, name, who it's for). Right: what's in it. */}
+              <article className="course">
+                <header className="course-head">
+                  <p className="course-eyebrow">{c.learners ? `${c.learners} learners · ${c.format}` : c.format}</p>
+                  <h3 className="course-title">{c.title}</h3>
+                  <p className="course-for">
+                    <span>For</span> {c.audience}
+                  </p>
+                </header>
+                <div className="course-body">
+                  <p className="course-desc">{c.description}</p>
+                  <p className="course-outcome">
+                    <span>By the end</span> {c.outcome}
+                  </p>
+                  <ul className="chip-row course-topics" aria-label="Topics">
                     {c.topics.map((t) => (
-                      <span key={t} className="chip">
+                      <li key={t} className="chip">
                         {t}
-                      </span>
+                      </li>
                     ))}
-                  </div>
+                  </ul>
                 </div>
-              </div>
+              </article>
             </li>
           ))}
         </ul>

@@ -180,7 +180,7 @@ export function Rows() {
 
   const tilesA = [
     ...teaching.courses.map((c) => ({ k: c.id, href: "/teaching", top: "A course I teach", title: c.title, sub: c.format, tone: "#e9e6ff" })),
-    { k: "community", href: "/about", top: "Community", title: "DevCorps AI Learners", sub: "I lead a community of people learning AI", tone: "#dff3ea" },
+    { k: "community", href: "/about", top: "Community", title: "DevCorps AI Learners", sub: "I led a community of people learning AI", tone: "#dff3ea" },
     { k: "edu", href: "/about", top: "Education", title: "B.(Hons) Computer Science", sub: "Herald College Kathmandu, 2023–2026", tone: "#fff4d6" },
   ];
   const tilesB = [

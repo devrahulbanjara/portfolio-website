@@ -77,7 +77,8 @@ export async function buildKnowledge(): Promise<KFile[]> {
     const meta = [p.year, p.status].filter(Boolean).join(", ");
     const body: (string | false | undefined)[] = [
       `# ${p.title}${meta ? ` — ${meta}` : ""}`,
-      `${p.role ? `Role: ${p.role}. ` : ""}Page: /work/${p.slug}`,
+      `${p.role ? `Role: ${p.role}. ` : ""}Page: /work/${p.slug}${p.website ? `. Website: ${p.website}` : ""}`,
+      p.hook && `In one line: ${p.hook}`,
       p.tagline,
       p.summary,
       p.problem && `Problem: ${p.problem}`,
@@ -85,6 +86,8 @@ export async function buildKnowledge(): Promise<KFile[]> {
       !!p.architecture?.length && `Architecture:\n${p.architecture.map((a) => `- ${a}`).join("\n")}`,
       !!p.decisions?.length && `Key decisions:\n${p.decisions.map((d) => `- ${d.title}: ${d.body}`).join("\n")}`,
       p.results.length > 0 && `Results:\n${p.results.map((r) => `- ${r.metric}: ${r.value}${r.note ? ` (${r.note})` : ""}`).join("\n")}`,
+      !!p.comparison && `Comparison (${p.comparison.columns.join(" vs ")}):\n${p.comparison.rows.map((r) => `- ${r.join(" | ")}`).join("\n")}${p.comparison.note ? `\n${p.comparison.note}` : ""}`,
+      !!p.limitations?.length && `Limitations:\n${p.limitations.map((l) => `- ${l}`).join("\n")}`,
       !!p.lessons?.length && `Lessons: ${p.lessons.join(" ")}`,
       `Stack: ${p.stack.join(", ")}`,
       p.links.length > 0 && `Links: ${p.links.map((l) => `${l.label} ${l.url}`).join(", ")}`,
@@ -103,7 +106,7 @@ export async function buildKnowledge(): Promise<KFile[]> {
     description: "Degree, college and community leadership",
     body: [
       ...education.map((e) => `- ${e.degree}, ${e.school} (${e.start}–${e.end})`),
-      ...community.map((c) => `- ${c.role}, ${c.name} (${c.start}–${c.end})`),
+      ...community.map((c) => `- ${c.role}, ${c.name} (${c.start}–${c.end}, past role): ${c.summary}`),
     ].join("\n"),
   });
 

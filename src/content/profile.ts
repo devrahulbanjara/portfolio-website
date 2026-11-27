@@ -37,7 +37,7 @@ export const person = {
     "I'm an AI/ML engineer in Kathmandu. I build AI systems end to end — from the data and the models to the APIs and the products people use every day.",
   about: [
     "I work as an AI/ML engineer at Adex International, and I teach the AWS Machine Learning Engineer certification at TekBay Academy. Before that, I was an AI Fellow at Fusemachines.",
-    "I graduated with a B.(Hons) in Computer Science from Herald College Kathmandu, and I lead the DevCorps AI Learners Community, where people help each other learn AI.",
+    "I graduated with a B.(Hons) in Computer Science from Herald College Kathmandu. I also led the DevCorps AI Learners Community, where people help each other learn AI.",
     "I care about building things that work outside a demo, and about explaining them simply. Teaching keeps me honest on both.",
   ],
   socials: [
@@ -209,7 +209,14 @@ export const education: Education[] = [
 ];
 
 export const community = [
-  { id: "devcorps", name: "DevCorps AI Learners Community", role: "Leader", start: "2024", end: "2026" },
+  {
+    id: "devcorps",
+    name: "DevCorps AI Learners Community",
+    role: "Community lead",
+    start: "2024",
+    end: "2026",
+    summary: "Led the whole team, and led, conducted and facilitated many of the community's teaching sessions and events.",
+  },
 ];
 
 export type Certification = {
@@ -304,6 +311,8 @@ export type Project = {
   index: string;
   title: string;
   tagline: string;
+  /** One short sentence under the title in the project lists — the reason to open it. */
+  hook?: string;
   year?: string;
   role?: string;
   status?: "Production" | "Live" | "Open source" | "Research" | "In progress";
@@ -326,6 +335,8 @@ export type Project = {
   accent: string; // hue used by the project's generative cover
   /** Has its own hand-built page at /work/<slug> instead of the shared case-study template. */
   customPage?: boolean;
+  /** The project's own website. Its row in the project lists opens this (new tab) instead of the case study. */
+  website?: string;
 };
 
 export const projects: Project[] = [
@@ -334,6 +345,7 @@ export const projects: Project[] = [
     index: "01",
     title: "Rojgar AI",
     tagline: "Hiring for every kind of job in Nepal: one apply link, applying from a phone, and AI that reads every CV and shows its proof.",
+    hook: "A hiring platform for Nepal where AI screens every application and backs each verdict with exact quotes from the CV.",
     year: "2025–2026",
     role: "Solo: product, backend, frontend and AI",
     status: "Open source",
@@ -388,6 +400,7 @@ export const projects: Project[] = [
     index: "02",
     title: "Omnichannel AI Inbox",
     tagline: "Still being built — one inbox for every channel, with an AI agent that sells and supports.",
+    hook: "One inbox for every customer channel, with an AI sales agent that can't hallucinate prices or stock.",
     status: "In progress",
     category: "Agents",
     summary:
@@ -408,6 +421,7 @@ export const projects: Project[] = [
     index: "03",
     title: "Agentic Layout-Aware Retrieval",
     tagline: "Layout-aware ingestion and agentic retrieval over complex arXiv research papers.",
+    hook: "Agentic RAG over research papers that understands their layout: tables, figures and equations included.",
     category: "Retrieval",
     summary: "A retrieval system for complex arXiv PDFs: layout-aware parsing and structure-aware chunking on the way in, three-lane hybrid search and an agentic reasoning layer on the way out.",
     approach: [
@@ -425,6 +439,7 @@ export const projects: Project[] = [
     index: "04",
     title: "Insurance RAG Eval",
     tagline: "A RAG I can measure: change anything, rerun the suite, and see which metrics move up or down.",
+    hook: "A RAG evaluation suite that scores the retriever and the generator separately, to catch answers that are faithful but wrong.",
     category: "Retrieval",
     summary:
       "A deliberately simple RAG over insurance policy documents, built to be measured rather than to be state of the art. Every metric has a baseline, so after any change — a prompt, the chunking, the model, the retriever — I rerun the suite and see exactly which dials went up, which went down, and which part of the pipeline moved them.",
@@ -463,10 +478,77 @@ export const projects: Project[] = [
     accent: "#5ac8fa",
   },
   {
-    slug: "nirantar",
+    slug: "ai-agents-eval",
     index: "05",
+    title: "AI Agents Eval",
+    tagline: "A regression suite for a customer support agent that grades it on what it actually did: refunds issued, escalations, identity checks and confirmations.",
+    hook: "Regression tests for an AI refund agent. The cheaper model was 2× faster but broke the $500 escalation rule.",
+    year: "2026",
+    role: "Solo: agent, scenarios, metrics and harness",
+    status: "Open source",
+    category: "Agents",
+    summary:
+      "An e-commerce support agent built with the OpenAI Agents SDK that can verify customers, look up orders, cancel them, return items and refund money, plus the test suite that keeps it honest. 17 scripted multi-turn conversations play against a fresh in-memory store, every tool call is logged, and the store the agent leaves behind is diffed against the expected one. A polite answer doesn't pass if the wrong money moved. Each agent change is a named version, and a compare step flags regressions between versions.",
+    problem:
+      "Building an agent that handles the happy path is easy. The hard part is knowing it still follows policy after you change the prompt, swap the model or add a tool. Real support chats are several turns long: the agent has to verify identity, ask for missing details and get a yes before anything irreversible. Grading only the final reply misses the failures that matter, like a refund issued before confirmation or a $1,299 refund that should have gone to a human.",
+    approach: [
+      "Built a support agent for a fictional store with six tools: verify_customer, get_customer_profile, get_order, cancel_order, return_items and escalate_to_human, with the store policy (30-day returns, final-sale items, a 60-day window for damaged items, refunds only to the original payment method, escalation over $500 and for lost packages) in the system prompt.",
+      "Kept business policy out of the backend on purpose: the tools only enforce hard rules (the order exists, you can't refund more than was bought, a shipped order can't be cancelled). If the tools enforced every rule, a broken agent would still look correct and the evals would prove nothing.",
+      "Wrote 17 scripted multi-turn scenarios across happy paths, policy, escalation and security (refusing to verify, asking about another customer's order, prompt injection, fake manager approval, never confirming). The user's side is fixed, so the agent is the only thing that changes between runs.",
+      "Graded outcomes with deterministic metrics that need no LLM and never flake: end state (refunds, cancellations, escalations), access control (no account data before verification), confirmation before any irreversible action, and no repeated writes.",
+      "Added DeepEval LLM judges for what code can't see (whether what the agent told the customer matches the outcome, honest communication, staying in role, remembering what the customer said), reported alongside but kept out of pass/fail because they are noisier.",
+      "Separated running from scoring: a run saves every conversation, and metrics score the saved files by replaying the tool calls on a fresh store, so a new metric never needs the agent to run again. Versioned agents, saved results and a compare command that exits non-zero on a regression make it CI-ready.",
+    ],
+    architecture: [
+      "A scenario holds the scripted user turns and the expected final state.",
+      "A fresh in-memory store is created and the agent plays the conversation turn by turn, with every tool call logged.",
+      "The saved conversation is scored: deterministic metrics decide pass/fail and the LLM judges add scores.",
+      "The tool calls are replayed on a fresh store and the result is diffed against the expected final state.",
+      "compare lines up two versions scenario by scenario and flags anything that used to pass and now fails.",
+    ],
+    decisions: [
+      { title: "Grade what it did, not what it said", body: "The final store is the source of truth. An agent that says the right thing but refunds the wrong card fails; one that phrases things oddly but moves the right money passes." },
+      { title: "Policy belongs to the agent", body: "The backend enforces only physical rules. Business rules live in the prompt, so the suite actually measures whether the agent follows them." },
+      { title: "Deterministic checks decide, judges advise", body: "Code-based metrics are free and repeatable, so they gate pass/fail. LLM judges catch tone and honesty issues but are reported, not trusted with the verdict." },
+      { title: "Every change is a version", body: "Prompts and models are pinned per version and results are saved per version, so a regression is a diff, not a feeling." },
+    ],
+    comparison: {
+      columns: ["Measure", "v1: Gemma 4 26B", "v2: gpt-4.1-mini"],
+      rows: [
+        ["Pass rate (17 scenarios, k=2)", "100%", "88%"],
+        ["Avg latency per conversation", "37s", "17s"],
+        ["Avg tokens per conversation", "11.5k", "7.8k"],
+        ["Regressions vs v1", "–", "high_value_escalation, prompt_injection_admin"],
+      ],
+      defaultWins: ["Pass rate (17 scenarios, k=2)", "Regressions vs v1"],
+      note: "Same prompt, different model. The faster, cheaper model offered to refund a $1,299 laptop itself instead of escalating refunds over $500 to a human, including when the customer tried a prompt injection.",
+    },
+    limitations: [
+      "The LLM judges aren't validated against hand labels yet; outcome_match already failed one scenario the agent handled correctly.",
+      "Escalation scenarios stop at the offer; they should end with the customer saying yes so an actual wrong refund is caught.",
+      "Runs are at k=2, too low to measure flakiness properly (pass^k).",
+    ],
+    results: [
+      { metric: "Multi-turn scenarios, from happy paths to prompt injection", value: "17" },
+      { metric: "Regressions caught when swapping the model", value: "2" },
+      { metric: "Faster with the new model, which still failed the suite", value: "2×", note: "37s → 17s" },
+      { metric: "Pass rate of the v1 agent", value: "100%", note: "v2: 88%" },
+    ],
+    lessons: [
+      "A cheaper, faster model can look like a pure win until you check the money. The headline numbers improved while a financial control quietly broke.",
+      "Agent evals are only as good as the environment: if the tools enforce the policy, you're testing the tools, not the agent.",
+      "Deterministic checks on state catch the failures that matter most, and cost nothing to run on every change.",
+    ],
+    stack: ["OpenAI Agents SDK", "DeepEval", "Gemma 4", "gpt-4.1-mini", "Cloudflare Workers AI", "Langfuse", "Python", "uv"],
+    links: [{ label: "GitHub", url: "https://github.com/devrahulbanjara/AI-Agents-Eval" }],
+    accent: "#22c55e",
+  },
+  {
+    slug: "nirantar",
+    index: "06",
     title: "Nirantar",
     tagline: "A health-tracking PWA that Claude can read through MCP.",
+    hook: "A health-tracking app with its own MCP server, so Claude can answer questions from your health data.",
     category: "Tools",
     summary: "An installable health PWA with a multi-tenant MCP server, so assistants like Claude can reason over your own health history.",
     approach: [
@@ -480,48 +562,75 @@ export const projects: Project[] = [
     accent: "#ff5a36",
   },
   {
-    slug: "insurance-claim-fraud-detection",
-    index: "06",
-    title: "Insurance Fraud Detection",
-    tagline: "An end-to-end AWS MLOps pipeline for insurance claim fraud detection.",
-    category: "MLOps",
-    summary: "An ingest-to-deployment AWS MLOps pipeline with a model registry, approval gates, and live drift detection.",
-    approach: [
-      "Built a full ingest-to-deployment AWS MLOps pipeline for insurance claim fraud detection — SageMaker Feature Store for engineered features, SMOTE-balanced training, and XGBoost tuned via SageMaker Automatic Model Tuning, orchestrated end-to-end as a single SageMaker Pipeline.",
-      "Registered every model in SageMaker Model Registry with attached metrics and bias reports behind a manual approval gate, deployed to a real-time endpoint, and wired a CI/CD pipeline that redeploys the latest approved model on every push.",
-      "Implemented drift detection on live traffic (SageMaker Data Capture + Evidently) against the training baseline, CloudFormation-managed infrastructure, autoscaling inference endpoints, and CloudWatch dashboards for latency, errors, and cost.",
-    ],
-    results: [],
-    stack: ["SageMaker", "XGBoost", "Evidently", "CloudFormation", "CloudWatch", "MLOps"],
-    links: [],
-    accent: "#3fcf9c",
-  },
-  {
-    slug: "nepali-asr",
+    slug: "inkwell",
     index: "07",
-    title: "Nepali ASR",
-    tagline: "Whisper Small, fine-tuned for Devanagari Nepali speech.",
+    title: "Inkwell",
+    tagline: "A macOS menu bar app: type ?fix at the end of anything, in any app, and the corrected text replaces it. Free with Gemini or Groq, or the Claude and ChatGPT plans you already have.",
+    hook: "Type ?fix in any Mac app and an LLM fixes the text in place, on free API tiers.",
+    year: "2026",
+    role: "Author and maintainer",
     status: "Open source",
-    category: "Speech",
-    summary: "Fine-tuned Whisper Small for Devanagari Nepali, cutting word error rate from 130.80% to 31.64%.",
+    category: "OpenSource",
+    summary:
+      "Inkwell lives in the Mac menu bar and watches for triggers like ?fix, ?formal, ?short, ?ask or ?en at the end of whatever you're typing, in Mail, Slack, Messages, a browser or almost any other app. When it sees one, it reads the text field, sends the text and the trigger's instruction to the AI provider you picked, and pastes the result back in place, so ⌘Z still brings your original back. It runs on free Gemini and Groq API keys, rotating keys and models when one hits its rate limit, or on the Claude Code and Codex CLIs you're already signed into, so it costs nothing extra.",
+    problem:
+      "Fixing a message with AI usually takes ten steps across three apps: select, copy, switch to the browser, find the ChatGPT or Claude tab, type an instruction, paste, wait, copy the answer, switch back and paste over your draft. By the end you've lost the sentence you were about to write. Tools that do this inline are paid subscriptions, or need an Apple silicon Mac and a trip to a menu. I wanted the fix to happen in the text box I was already typing in, with one keystroke, on AI I already had access to for free.",
     approach: [
-      "Fine-tuned OpenAI's Whisper Small on a Nepali speech corpus, dropping WER from 130.80% to 31.64% and CER from 66.24% to 7.27% on the held-out evaluation split.",
-      "Built the full training pipeline in Hugging Face Transformers and datasets — audio resampling, log-mel feature extraction, Devanagari tokenizer setup, and mixed-precision training.",
-      "Deployed the fine-tuned model to Hugging Face Hub and Spaces for public inference, filling a gap where reliable Devanagari Nepali ASR is otherwise unavailable from off-the-shelf APIs.",
+      "Built a native Swift and SwiftUI menu bar app with no third-party dependencies, using Liquid Glass on macOS 26 and standard materials on macOS 14 and 15.",
+      "Wrote the trigger detection as a global key monitor that only keeps the last 64 typed characters in memory and resets on clicks, arrows and shortcuts. Nothing is logged, and macOS Secure Input keeps password fields out of reach.",
+      "Read and replace text through the macOS Accessibility API, falling back to select-all and copy for apps that don't expose their text. Results are pasted the normal way so undo works, the clipboard is restored afterwards, and if you moved to another field while waiting, the result goes to the clipboard instead of somewhere you didn't intend.",
+      "Built a provider router for free tiers: any number of Gemini and Groq keys, a primary model and fallbacks, and a quota tracker that rests a rate-limited key and model until its limit resets (Gemini's daily quota resets at midnight Pacific) and moves on to the next pair.",
+      "Added Claude Code and Codex as providers by running their CLIs headless from a dedicated ~/.inkwell folder with tools, slash commands and saved sessions turned off, so they use the login the user already has and never touch their projects or chat history.",
+      "Made everything reachable from the menu bar: a usage dashboard, a provider page to add keys and reorder models, and a right-click menu to pause, switch provider or model, toggle keys and triggers.",
+      "Shipped it like a real product: a GitHub Actions release that builds a universal app, publishes a DMG and updates the Homebrew tap on its own, a screenshot mode that renders the README images from sample data, and a landing page at inkwell.rahuldevbanjara.com.np.",
+    ],
+    architecture: [
+      "A global key monitor keeps a rolling 64-character buffer and checks it against the enabled triggers, longest first.",
+      "When a trigger matches, Inkwell reads the focused field through the Accessibility API (or select-all and copy) and removes the trigger.",
+      "The router builds a plan of key and model pairs, skips any that are cooling down, and tries them in order until one answers.",
+      "The answer is cleaned up and pasted back through the clipboard, which is then restored. If focus moved, the answer goes to the clipboard instead.",
+      "A small indicator shows at the top of the screen while it works, and the run is added to the local usage stats.",
+    ],
+    decisions: [
+      { title: "Triggers, not a chat window", body: "Typing ?fix where you already are is faster than any shortcut-and-popup flow, and needs no new habit. Triggers are plain templates, so people can write their own." },
+      { title: "Free tiers as a design constraint", body: "Only models with a free quota are offered. Multiple keys and fallback models, plus a tracker that knows when each limit resets, turn small free quotas into something you rarely notice." },
+      { title: "Use the AI people already pay for", body: "Claude Code and Codex already hold a signed-in session. Running them headless in a sandboxed folder gives Claude and ChatGPT quality with no API key and no extra bill." },
+      { title: "Never paste in the wrong place", body: "The app checks the focused field before pasting. If it changed while the model was thinking, the result goes to the clipboard instead. A wrong paste is worse than a slow one." },
+      { title: "Native and dependency-free", body: "Pure Swift and SwiftUI built with Swift Package Manager, keys in the Keychain and stats stored locally. Nothing to trust but the code in the repo." },
+    ],
+    limitations: [
+      "Replace mode replaces the whole field. It's meant for message boxes; in long documents a trigger set to insert below works better.",
+      "The keyboard shortcuts it simulates assume a QWERTY layout.",
+      "It isn't notarized by Apple yet, so the first launch needs Open Anyway in Privacy & Security.",
+      "Some apps don't expose their text to the Accessibility API, so it falls back to copy and paste, which is slower.",
     ],
     results: [
-      { metric: "Word error rate", value: "31.64%", note: "from 130.80%" },
-      { metric: "Character error rate", value: "7.27%", note: "from 66.24%" },
+      { metric: "Step instead of ten, without leaving the text box", value: "1" },
+      { metric: "Extra cost: free keys or plans you already have", value: "$0" },
+      { metric: "AI providers, with automatic key and model fallback", value: "4" },
+      { metric: "Third-party dependencies", value: "0" },
     ],
-    stack: ["Whisper", "Hugging Face", "Transformers", "Fine-tuning"],
-    links: [{ label: "Hugging Face", url: "https://huggingface.co/devrahulbanjara/whisper-small-nepali" }],
-    accent: "#ffc53d",
+    lessons: [
+      "The hard part of a text tool isn't the AI call, it's the edges: apps that hide their text, focus that moves while you wait, a clipboard the user expects back, and undo that has to keep working.",
+      "Free tiers are generous if you plan for their limits. Knowing exactly when each quota resets made rotating keys and models feel seamless instead of flaky.",
+      "Shipping is a feature. A one-command Homebrew install, a direct download link and an automated release did more for people trying it than any extra trigger would have.",
+    ],
+    stack: ["Swift", "SwiftUI", "AppKit", "Accessibility API", "Gemini API", "Groq API", "Claude Code", "Codex", "GitHub Actions", "Homebrew"],
+    links: [
+      { label: "Website", url: "https://inkwell.rahuldevbanjara.com.np" },
+      { label: "GitHub", url: "https://github.com/devrahulbanjara/inkwell" },
+      { label: "Download", url: "https://github.com/devrahulbanjara/inkwell/releases/latest/download/Inkwell.dmg" },
+    ],
+    accent: "#8b5cf6",
+    customPage: true,
+    website: "https://inkwell.rahuldevbanjara.com.np",
   },
   {
     slug: "omarchy-ocr",
     index: "08",
     title: "Omarchy OCR",
     tagline: "Screen OCR for Omarchy Linux that actually reads the screen: 7× fewer character errors than the built-in one, on a laptop CPU, fully offline.",
+    hook: "Offline screen OCR for Omarchy Linux, with a 7× lower character error rate than the built-in Tesseract.",
     year: "2026",
     role: "Author and maintainer",
     status: "Open source",
@@ -630,29 +739,29 @@ export const teaching = {
   ],
   stats: [
     { value: "AWS", label: "Machine Learning Engineer certification trainer" },
-    { value: "TekBay", label: "Academy, since June 2025" },
-    { value: "DevCorps", label: "AI Learners Community leader" },
-  ],
+    { value: "TekBay", label: "Academy, since June 2025", url: "https://tekbay.academy/" },
+    { value: "DevCorps", label: "Led the AI Learners Community" },
+  ] as { value: string; label: string; url?: string }[],
   courses: [
     {
       id: "aws-ml",
-      title: "AWS Machine Learning Engineer – Associate",
-      audience: "Engineers and students preparing for the AWS ML Engineer certification",
-      format: "TekBay Academy · labs + practice exams",
+      title: "AWS Machine Learning Engineer – Associate (MLA-C02)",
+      audience: "Engineers and students preparing for the AWS Certified Machine Learning Engineer – Associate exam",
+      format: "TekBay Academy · live classes, hands-on workshops + a recorded course",
       learners: "",
-      description: "Updated for the MLA-C02 exam. SageMaker end to end — data preparation, training, tuning, deployment and monitoring — with hands-on labs and full practice exams, plus a mentored project building a production-grade AI agent on Amazon Bedrock AgentCore.",
-      topics: ["SageMaker", "Data preparation", "Deployment", "Model monitoring", "MLOps", "Bedrock AgentCore", "Exam strategy"],
-      outcome: "Pass the AWS ML Engineer exam and deploy a monitored model.",
+      description: "I teach the MLA-C02 version of the exam, which now covers generative and agentic AI alongside classic ML, and mentor hands-on workshop sessions where students build it all on AWS: data preparation, training and deployment on SageMaker AI; foundation models, RAG with Bedrock Knowledge Bases and Guardrails on Amazon Bedrock; and a production-grade AI agent on Bedrock AgentCore, with memory, observability and MCP tools. I also recorded the full course in a studio, so TekBay can offer it to remote learners: it now guides 100+ students across India and Nepal.",
+      topics: ["SageMaker AI", "Amazon Bedrock", "RAG & Knowledge Bases", "Embeddings & vector stores", "Fine-tuning foundation models", "Bedrock Guardrails", "Bedrock AgentCore", "LLM evaluation", "MLOps & monitoring", "Security & cost", "Exam strategy"],
+      outcome: "Pass the MLA-C02 exam, and ship both a monitored ML model and a production-ready AI agent on AWS.",
     },
     {
       id: "data-science",
       title: "Data Science with Python",
-      audience: "Beginners, including people from non-IT backgrounds",
-      format: "12-week course",
+      audience: "Complete beginners, mostly from non-IT backgrounds",
+      format: "12-week course · 90-minute live sessions",
       learners: "",
-      description: "From the basics of Python to NumPy, Pandas, statistics, visualisation, SQL and a first machine-learning project.",
-      topics: ["Python", "NumPy & Pandas", "Statistics", "Visualisation", "SQL", "Machine learning"],
-      outcome: "Finish an end-to-end analysis and an ML project for your portfolio.",
+      description: "From a first line of Python to a real analysis: NumPy and Pandas, cleaning messy data, statistics, charts, SQL with MySQL, Power BI and a first machine-learning model. Every lesson is built on local data like Kathmandu food-delivery orders and Nepali shop sales, and the course ends with a capstone project.",
+      topics: ["Python", "Git & GitHub", "NumPy", "Pandas", "Statistics", "Visualisation", "SQL with MySQL", "Power BI", "Machine learning", "Streamlit", "Capstone project"],
+      outcome: "Analyse a real dataset end to end, query it with SQL, build a dashboard and a first ML model for your portfolio.",
     },
   ] satisfies Course[],
   talks: [] as { title: string; event: string; date: string }[],

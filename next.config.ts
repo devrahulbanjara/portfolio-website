@@ -27,7 +27,12 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // The project's old URL; keep existing links working.
-    return [{ source: "/work/convexhire", destination: "/work/rojgar-ai", permanent: true }];
+    return [
+      { source: "/work/convexhire", destination: "/work/rojgar-ai", permanent: true },
+      // Projects taken off the site; send old links to the list instead of a 404.
+      { source: "/work/nepali-asr", destination: "/work", permanent: true },
+      { source: "/work/insurance-claim-fraud-detection", destination: "/work", permanent: true },
+    ];
   },
   async headers() {
     return [

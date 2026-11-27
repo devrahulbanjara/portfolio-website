@@ -43,13 +43,31 @@ export function ProjectList({ items }: { items: Project[] }) {
       <ul className={`project-list ${active !== null ? "has-active" : ""}`} onPointerLeave={() => setActive(null)}>
         {items.map((p, i) => (
           <li key={p.slug} className={active === i ? "is-active" : ""}>
-            <Link href={`/work/${p.slug}`} onPointerEnter={() => setActive(i)} onFocus={() => setActive(i)} onBlur={() => setActive(null)} data-ev="work_click" data-ev-slug={p.slug}>
-              <span className="project-title">{p.title}</span>
-              <span className="project-kind">
-                {[kindOf(p), p.status === "In progress" && "In progress", p.year].filter(Boolean).join(" · ")}
-              </span>
-              <span className="project-tagline">{p.tagline}</span>
-            </Link>
+            {(() => {
+              const row = (
+                <>
+                  <span className="project-title">
+                    {p.title}
+                    {p.website && <span className="project-ext" aria-hidden> ↗</span>}
+                  </span>
+                  <span className="project-kind">
+                    {[kindOf(p), p.status === "In progress" && "In progress", p.year].filter(Boolean).join(" · ")}
+                  </span>
+                  <span className="project-tagline">{p.hook ?? p.tagline}</span>
+                </>
+              );
+              const handlers = { onPointerEnter: () => setActive(i), onFocus: () => setActive(i), onBlur: () => setActive(null) };
+              // Projects with their own website open it directly; the rest open the case study.
+              return p.website ? (
+                <a href={p.website} target="_blank" rel="noopener noreferrer" {...handlers} data-ev="work_click" data-ev-slug={p.slug} data-ev-dest="website" aria-label={`${p.title} — opens its website in a new tab`}>
+                  {row}
+                </a>
+              ) : (
+                <Link href={`/work/${p.slug}`} {...handlers} data-ev="work_click" data-ev-slug={p.slug}>
+                  {row}
+                </Link>
+              );
+            })()}
           </li>
         ))}
       </ul>
@@ -89,7 +107,7 @@ export function ProjectList({ items }: { items: Project[] }) {
         </div>
       </div>
       <div ref={cursor} className={`view-cursor ${active !== null ? "is-on" : ""}`} aria-hidden>
-        <span>Open</span>
+        <span>{active !== null && items[active]?.website ? "Visit" : "Open"}</span>
       </div>
     </div>
   );

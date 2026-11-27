@@ -151,6 +151,50 @@ async function CaseStudyBody({ params }: Pick<PageProps<"/work/[slug]">, "params
           </div>
         </Section>
       )}
+      {p.comparison && (
+        <Section label="Results">
+          <div className="cs-table-wrap" data-reveal>
+            <table className="cs-table">
+              <thead>
+                <tr>
+                  {p.comparison.columns.map((c) => (
+                    <th key={c} scope="col">
+                      {c}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {p.comparison.rows.map(([label, ...cells]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    {cells.map((c, j) => (
+                      // the first value column is the baseline: it "wins" only on rows listed in defaultWins
+                      <td key={j} className={(j === 0) === !!p.comparison!.defaultWins?.includes(label) ? "is-better" : undefined}>
+                        {c}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          {p.comparison.note && (
+            <p className="cs-table-note" data-reveal>
+              {p.comparison.note}
+            </p>
+          )}
+        </Section>
+      )}
+      {!!p.limitations?.length && (
+        <Section label="Limitations">
+          <ul className="cs-limits" data-reveal>
+            {p.limitations.map((l) => (
+              <li key={l}>{l}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
       {!!p.lessons?.length && (
         <Section label="What I learned">
           <div className="prose-text" data-reveal>

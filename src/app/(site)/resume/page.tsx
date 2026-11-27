@@ -71,6 +71,7 @@ export default function ResumePage() {
             <p className="meta">
               {c.start} – {c.end}
             </p>
+            <p>{c.summary}</p>
           </div>
         ))}
 

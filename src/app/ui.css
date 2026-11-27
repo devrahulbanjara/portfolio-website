@@ -179,8 +179,9 @@
 .project-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.4rem 1rem; padding: clamp(2.2rem, 4.5vw, 3.6rem) clamp(0rem, 6vw, 6rem); transition: padding 0.5s var(--ease-out); }
 .project-list li.is-active a { padding-left: clamp(0rem, 4vw, 4rem); padding-right: clamp(0rem, 8vw, 8rem); }
 .project-title { font-size: clamp(2.4rem, 5.6vw, 5.4rem); line-height: 1; letter-spacing: -0.045em; }
+.project-ext { font-size: 0.4em; vertical-align: 0.9em; letter-spacing: 0; opacity: 0.45; }
 .project-kind { font-size: 16px; color: var(--fg-soft); white-space: nowrap; }
-.project-tagline { display: none; grid-column: 1 / -1; font-size: 15px; color: var(--muted); line-height: 1.5; }
+.project-tagline { grid-column: 1 / -1; max-width: 58ch; margin-top: 0.5rem; font-size: clamp(1rem, 1.25vw, 1.2rem); color: var(--fg-soft); line-height: 1.5; }
 @media (hover: none), (max-width: 700px) {
   .project-tagline { display: block; }
   .project-kind { display: none; }

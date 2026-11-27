@@ -32,11 +32,31 @@ export function WorkBrowser() {
             Open source contributions <sup>{openSource.length}</sup>
           </h2>
           <p className="work-group-lede" data-reveal>
-            Tools I&apos;ve built for software I use every day, released for anyone to install, with the benchmarks to back them up.
+            Small tools I built for my own daily use, for things my operating system doesn&apos;t do, or doesn&apos;t do well enough. Free for anyone to install.
           </p>
           <ProjectList items={openSource} />
         </section>
       )}
+
+      <section className="work-more" aria-labelledby="more-on-github">
+        <h2 id="more-on-github" className="work-group-title" data-reveal>
+          More on GitHub
+        </h2>
+        <p className="work-group-lede" data-reveal>
+          These are a handful I picked to write up. Experiments, smaller tools and works in progress live on my GitHub.
+        </p>
+        <a
+          className="pill-btn pill-btn-dark work-more-btn"
+          href="https://github.com/devrahulbanjara?tab=repositories"
+          target="_blank"
+          rel="noopener noreferrer"
+          data-reveal
+          data-ev="cta_click"
+          data-ev-where="work_github"
+        >
+          See all my repositories ↗
+        </a>
+      </section>
     </>
   );
 }

@@ -77,7 +77,9 @@ export default function AboutPage() {
             <li key={c.id} data-reveal>
               <div className="row-item">
                 <span className="row-title">{c.name}</span>
-                <span className="row-sub">{c.role}</span>
+                <span className="row-sub">
+                  {c.role} · {c.summary}
+                </span>
                 <span className="row-meta">
                   {c.start} — {c.end}
                 </span>

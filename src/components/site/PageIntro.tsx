@@ -45,10 +45,11 @@ export function PageIntro({
 }
 
 /** A labelled section with the label in the left column (used across inner pages). */
-export function Section({ label, children, id }: { label: string; children: React.ReactNode; id?: string }) {
+/** `wide`: the label sits above the content, which then uses the full width (for big rows that would otherwise wrap). */
+export function Section({ label, children, id, wide }: { label: string; children: React.ReactNode; id?: string; wide?: boolean }) {
   return (
     <section className="section wrap" id={id}>
-      <div className="section-grid">
+      <div className={wide ? "section-grid is-wide" : "section-grid"}>
         <h2 className="label section-label" data-reveal>
           {label}
         </h2>
