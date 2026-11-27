@@ -149,3 +149,5 @@ a.acard:hover { border-color: rgb(71 110 112 / 0.5); transform: translateY(-2px)
 @media (prefers-reduced-motion: reduce) { .st-panel, .st-curve path, .st-suggest li, .st-turn, .st-assistant-mark *, .st-panel::before { animation: none !important; transition: none !important; } }
 
 .st-panel :is(button, a, textarea, input):focus-visible { outline: 2px solid var(--glass-gold); outline-offset: 3px; }
+/* the composer shows focus on its rounded pill (.st-input:focus-within), not as a box around the text area */
+.st-panel .st-input textarea:focus-visible { outline: none; }
