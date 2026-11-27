@@ -207,10 +207,65 @@ const MIGRATIONS: string[] = [
   CREATE INDEX IF NOT EXISTS admin_sessions_exp ON admin_sessions(expires_at);
   DELETE FROM settings WHERE key = 'admin_session_epoch';
   `,
+  /* v6: Inkwell — analytics for inkwell.rahuldevbanjara.com.np, kept apart from this site's own,
+     plus snapshots of GitHub's cumulative counters so downloads can be charted over time. */
+  `
+  CREATE TABLE IF NOT EXISTS inkwell_views (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts INTEGER NOT NULL,
+    path TEXT NOT NULL,
+    referrer TEXT,
+    ref_host TEXT,
+    utm_source TEXT,
+    utm_medium TEXT,
+    utm_campaign TEXT,
+    visitor_id TEXT NOT NULL,
+    session_id TEXT NOT NULL,
+    country TEXT,
+    timezone TEXT,
+    lang TEXT,
+    browser TEXT,
+    os TEXT,
+    device TEXT,
+    screen TEXT,
+    duration_ms INTEGER,
+    scroll_depth INTEGER,
+    is_bot INTEGER NOT NULL DEFAULT 0
+  );
+  CREATE INDEX IF NOT EXISTS inkwell_views_ts ON inkwell_views(ts);
+  CREATE INDEX IF NOT EXISTS inkwell_views_session ON inkwell_views(session_id);
+
+  CREATE TABLE IF NOT EXISTS inkwell_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    session_id TEXT,
+    visitor_id TEXT,
+    props TEXT
+  );
+  CREATE INDEX IF NOT EXISTS inkwell_events_ts ON inkwell_events(ts);
+  CREATE INDEX IF NOT EXISTS inkwell_events_name ON inkwell_events(name, ts);
+
+  CREATE TABLE IF NOT EXISTS inkwell_vitals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    ts INTEGER NOT NULL,
+    name TEXT NOT NULL,
+    value REAL NOT NULL,
+    rating TEXT
+  );
+  CREATE INDEX IF NOT EXISTS inkwell_vitals_ts ON inkwell_vitals(ts);
+
+  CREATE TABLE IF NOT EXISTS inkwell_snapshots (
+    ts INTEGER NOT NULL,
+    metric TEXT NOT NULL,
+    value INTEGER NOT NULL,
+    PRIMARY KEY (metric, ts)
+  );
+  `,
 ];
 
 /** Bump when MIGRATIONS changes; every statement above is idempotent. */
-const SCHEMA_VERSION = 5;
+const SCHEMA_VERSION = 6;
 
 function makeClient(): Client {
   const url = process.env.TURSO_DATABASE_URL;
