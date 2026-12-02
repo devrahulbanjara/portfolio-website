@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   title: `${p.title} — ${p.tagline}`,
   description: p.summary,
   alternates: { canonical: `/work/${p.slug}` },
-  openGraph: { type: "article", title: p.title, description: p.tagline, images: [`${IMG}/08-job-applicants.jpg`] },
+  openGraph: { type: "article", title: p.title, description: p.tagline },
 };
 
 /** A screenshot in a light browser frame. */
